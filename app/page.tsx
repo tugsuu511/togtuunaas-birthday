@@ -17,7 +17,7 @@ import { FormEvent, useEffect, useState } from "react";
 
 type Attendance = "yes" | "no";
 
-const EVENT_DATE = new Date("2026-11-06T16:30:00+08:00");
+const EVENT_DATE = new Date("2026-11-06T17:00:00+08:00");
 
 type Countdown = {
   days: number;
@@ -303,7 +303,8 @@ export default function Home() {
                 <span key={day} className={day === 6 ? "selected-day" : ""}>{day}</span>
               ))}
             </div>
-            <div className="calendar-caption"><CalendarDays size={18} /> Баасан гараг · 16:30 цаг</div>
+            <div className="calendar-caption"><CalendarDays size={18} /> Баасан гараг · <strong className="event-time">17:00</strong> цаг</div>
+            <p className="arrival-note"><strong>Жич:</strong> Зочдыг 16:50 цагаас оруулж эхэлнэ.</p>
           </div>
 
           <div className="countdown-wrap scroll-reveal" data-scroll-reveal>
@@ -354,9 +355,9 @@ export default function Home() {
               </div>
             </fieldset>
             <div className={attendance === "yes" ? "guest-counts" : "guest-counts disabled-counts"}>
-              <Counter label="Том хүн" hint="13 наснаас дээш" value={adults} onChange={setAdults} icon={<Users size={20} />} />
-              <Counter label="Хүүхэд" hint="3–12 нас" value={children} onChange={setChildren} icon={<Baby size={20} />} />
-              <Counter label="Нярай" hint="0–3 нас" value={infants} onChange={setInfants} icon={<Baby size={20} />} />
+                <Counter label="Нярай" hint="0–2 нас" value={infants} onChange={setInfants} icon={<Baby size={20} />} />
+                <Counter label="Хүүхэд" hint="2–9 нас" value={children} onChange={setChildren} icon={<Baby size={20} />} />
+                <Counter label="Том хүн" hint="10+ нас" value={adults} onChange={setAdults} icon={<Users size={20} />} />
             </div>
             <button className="submit-button" type="submit" disabled={isSubmitting}>
               {isSubmitting ? <LoaderCircle className="spin" size={19} /> : <Heart size={18} />}

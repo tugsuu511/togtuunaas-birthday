@@ -22,7 +22,7 @@ npm run db:migrate
 
 For Vercel, add the pooled `DATABASE_URL` to the project's Production and Preview environments (or connect the Neon Vercel integration). Do not use the direct URL for app traffic. Vercel API routes use `pg` with Vercel Fluid connection-pool management; local Cloudflare previews use Neon's serverless HTTP driver.
 
-The `/admin` page and `/api/admin/rsvps` endpoint do not require authentication. RSVP names, attendance, and notes are therefore publicly readable; add an access-control layer before collecting data if that is not intended.
+The `/admin` page and `/api/admin/rsvps` endpoint are public and do not require authentication. Anyone can view RSVP names, attendance, and notes. Do not collect sensitive information through this form; add access control before production if those responses should remain private.
 
 ## Sites Lifecycle
 

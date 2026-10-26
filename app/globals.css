@@ -232,6 +232,9 @@ button { cursor: pointer; }
 .calendar-days span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 11px; }
 .calendar-days .selected-day { background: var(--sage-deep); color: white; box-shadow: 0 5px 14px rgba(31,91,137,.28); font-weight: 900; }
 .calendar-caption { border-top: 1px solid var(--line); min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--sage-deep); font-size: 11px; font-weight: 800; }
+.event-time { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 999px; background: var(--sage-deep); color: #fff; font-size: 16px; line-height: 1; letter-spacing: .04em; box-shadow: 0 5px 12px rgba(31,91,137,.24); }
+.arrival-note { margin: -4px 16px 15px; color: var(--ink-soft); font-size: 10px; font-weight: 700; line-height: 1.5; text-align: center; }
+.arrival-note strong { color: var(--sage-deep); }
 .countdown-wrap { width: min(100%, 560px); margin: 0 auto 44px; padding: 28px 16px; border-radius: 24px; background: #fff8b7; box-shadow: 0 18px 38px rgba(99,52,199,.11); }
 .countdown-wrap > p { margin: 0 0 14px; color: var(--sage-deep); letter-spacing: .2em; font-size: 10px; font-weight: 900; }
 .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
