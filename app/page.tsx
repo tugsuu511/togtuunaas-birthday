@@ -258,9 +258,9 @@ export default function Home() {
         <main id="top">
           <section className="invitation-width hero" aria-labelledby="invitation-title">
             <div className="hero-copy">
-              <p className="eyebrow">Төрсөн өдрийн урилга</p>
-              <h1 id="invitation-title" ref={invitationTitle} tabIndex={-1}>{INVITATION.possessiveName}<em>төрсөн өдөр</em></h1>
-              <p className="hero-intro">Бяцхан охин {INVITATION.possessiveName} анхны төрсөн өдрийн баярт таныг гэр бүлээрээ хүрэлцэн ирэхийг урьж байна.</p>
+              <h1 className="eyebrow" id="invitation-title" ref={invitationTitle} tabIndex={-1}>Төрсөн өдрийн урилга</h1>
+              <p className="first-birthday"><span>{INVITATION.age}</span> нас хүрлээ!</p>
+              <p className="hero-intro">Бидний бяцхан охин {INVITATION.possessiveName} анхны төрсөн өдөрт та бүхнийг гэр бүлээрээ хүрэлцэн ирэхийг урьж байна.</p>
 
               <div className="hero-facts">
                 <div>
@@ -284,12 +284,6 @@ export default function Home() {
                 <img src={INVITATION.portrait} alt="Г.Уярал төрсөн өдрийн бялууныхаа дэргэд" width={1200} height={1200} fetchPriority="high" />
               </div>
             </div>
-          </section>
-
-          <section className="first-birthday invitation-width" aria-labelledby="first-birthday-title">
-            <Sparkles className="birthday-sparkle birthday-sparkle-left" size={30} strokeWidth={1.2} aria-hidden="true" />
-            <h2 id="first-birthday-title"><span>{INVITATION.age}</span> нас хүрлээ!</h2>
-            <Sparkles className="birthday-sparkle birthday-sparkle-right" size={33} strokeWidth={1.2} aria-hidden="true" />
           </section>
 
           <section className="details-section" id="details" aria-labelledby="details-title">
@@ -338,7 +332,7 @@ export default function Home() {
           </section>
         </main>
 
-        <footer className="invitation-footer"><Heart size={16} fill="currentColor" aria-hidden="true" />{INVITATION.possessiveName} төрсөн өдөр</footer>
+        <footer className="invitation-footer"><Heart size={16} fill="currentColor" aria-hidden="true" />{INVITATION.name}</footer>
       </div>
     </>
   );
