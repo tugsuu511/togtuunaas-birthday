@@ -16,6 +16,5 @@ const { year, month, day, time, possessiveName } = INVITATION;
 
 export const INVITATION_ORIGIN = "https://uyrals-birthday.vercel.app";
 export const INVITATION_TITLE = `${possessiveName} төрсөн өдрийн урилга`;
-export const INVITATION_MONTH_DAY = `${month}-р сарын ${day}`;
-export const INVITATION_DATE = `${year} оны ${INVITATION_MONTH_DAY}`;
+export const INVITATION_DATE = `${year} оны ${month} сарын ${day} өдөр`;
 export const EVENT_START = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T${time}:00+08:00`;

@@ -3,7 +3,7 @@
 import { Baby, CalendarDays, Check, Heart, LoaderCircle, MapPin, Minus, Plus, Sparkles, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { EVENT_START, INVITATION, INVITATION_DATE, INVITATION_MONTH_DAY } from "@/lib/invitation";
+import { EVENT_START, INVITATION, INVITATION_DATE } from "@/lib/invitation";
 
 type Attendance = "yes" | "no";
 type InvitationStage = "sealed" | "opening" | "open";
@@ -280,7 +280,7 @@ export default function Home() {
                 <Sparkles className="sparkle sparkle-bottom" size={30} strokeWidth={1.25} aria-hidden="true" />
                 <div className="art-frame">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={INVITATION.portrait} alt="Г.Уярал төрсөн өдрийн бялууныхаа дэргэд" width={1200} height={1200} fetchPriority="high" />
+                  <img src={INVITATION.portrait} alt="Г. Уярал төрсөн өдрийн бялууныхаа дэргэд" width={1193} height={1200} fetchPriority="high" />
                 </div>
               </div>
               <p className="first-birthday">
@@ -299,7 +299,7 @@ export default function Home() {
                   <div className="detail-card-title">
                     <span className="detail-icon"><CalendarDays size={23} aria-hidden="true" /></span>
                     <div>
-                      <h3>{INVITATION_MONTH_DAY}</h3>
+                      <h3>{INVITATION_DATE}</h3>
                       <p>{weekday} гараг · {time} цагт</p>
                     </div>
                   </div>
