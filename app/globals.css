@@ -280,7 +280,7 @@ body {
   display: flex;
   width: 100%;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 15px 28px;
   padding-block: 17px;
   border-block: 1px solid var(--line);
