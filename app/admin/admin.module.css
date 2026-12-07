@@ -102,6 +102,20 @@
   cursor: default;
 }
 
+.signIn {
+  display: grid;
+  width: min(100%, 400px);
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--blue-pale);
+  border-radius: 16px;
+  background: white;
+}
+
+.signIn label { font-weight: 700; }
+.signIn input { padding: 10px 12px; border: 1px solid var(--blue-mid); border-radius: 8px; }
+.signIn p { margin: 0; color: #8a2338; }
+
 .stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

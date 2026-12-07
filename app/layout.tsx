@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { INVITATION, INVITATION_DATE, INVITATION_TITLE } from "@/lib/invitation";
 import "./globals.css";
 
+const description = `${INVITATION_DATE}-ны ${INVITATION.time} цагт ${INVITATION.venue}-д болох төрсөн өдрийн баярт урьж байна.`;
+
 export const metadata: Metadata = {
-  title: "Т.Тогтуун — 1 насны төрсөн өдрийн урилга",
-  description: "2026.11.06 · Тогтууны анхны төрсөн өдрийн баярт урьж байна.",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  title: INVITATION_TITLE,
+  description,
+  icons: { icon: "/uyaral-icon.png" },
   openGraph: {
-    title: "Т.Тогтуун нэг нас хүрлээ!",
-    description: "Бидний бяцхан баярыг хамтдаа тэмдэглэцгээе · 2026.11.06",
+    title: INVITATION_TITLE,
+    description,
     type: "website",
   },
 };

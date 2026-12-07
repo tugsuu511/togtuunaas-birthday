@@ -1,208 +1,118 @@
 "use client";
 
-import {
-  ArrowDown,
-  Baby,
-  CalendarDays,
-  Check,
-  Minus,
-  Plus,
-  Heart,
-  LoaderCircle,
-  MapPin,
-  Users,
-  X,
-} from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { Baby, CalendarDays, Check, Heart, LoaderCircle, MapPin, Minus, Plus, Sparkles, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { EVENT_START, INVITATION, INVITATION_DATE } from "@/lib/invitation";
 
 type Attendance = "yes" | "no";
+type InvitationStage = "sealed" | "opening" | "open";
 
-const EVENT_DATE = new Date("2026-11-06T17:00:00+08:00");
-
-type Countdown = {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-};
+const { year, month, day, time, venue, address, mapUrl } = INVITATION;
+const weekdays = ["Да", "Мя", "Лх", "Пү", "Ба", "Бя", "Ня"];
+const weekdayNames = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
+const firstDay = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
+const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+const weekday = weekdayNames[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
 
 function getCountdown() {
-  const difference = Math.max(0, EVENT_DATE.getTime() - Date.now());
+  const remaining = Math.max(0, Date.parse(EVENT_START) - Date.now());
+
   return {
-    days: Math.floor(difference / 86_400_000),
-    hours: Math.floor((difference / 3_600_000) % 24),
-    minutes: Math.floor((difference / 60_000) % 60),
-    seconds: Math.floor((difference / 1_000) % 60),
+    days: Math.floor(remaining / 86_400_000),
+    hours: Math.floor((remaining / 3_600_000) % 24),
+    minutes: Math.floor((remaining / 60_000) % 60),
+    seconds: Math.floor((remaining / 1_000) % 60),
   };
 }
 
-function Counter({
-  label,
-  hint,
-  value,
-  onChange,
-  icon,
-}: {
+function Countdown() {
+  const [countdown, setCountdown] = useState<ReturnType<typeof getCountdown> | null>(null);
+
+  useEffect(() => {
+    const update = () => setCountdown(getCountdown());
+    const initial = window.setTimeout(update, 0);
+    const interval = window.setInterval(update, 1000);
+    return () => {
+      window.clearTimeout(initial);
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  const units = [
+    { label: "Өдөр", value: countdown?.days },
+    { label: "Цаг", value: countdown?.hours },
+    { label: "Минут", value: countdown?.minutes },
+    { label: "Секунд", value: countdown?.seconds },
+  ];
+
+  return (
+    <div className="countdown" aria-label="Баяр хүртэл">
+      <p>Баяр хүртэл</p>
+      <div className="countdown-grid">
+        {units.map(({ label, value }) => (
+          <div key={label}>
+            <strong>{value === undefined ? "–" : String(value).padStart(2, "0")}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Counter({ label, hint, value, onChange, icon }: {
   label: string;
   hint: string;
   value: number;
   onChange: (value: number) => void;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }) {
   return (
     <div className="counter-row">
       <div className="counter-copy">
-        <span className="counter-icon">{icon}</span>
-        <span>
-          <strong>{label}</strong>
-          <small>{hint}</small>
-        </span>
+        <span className="counter-icon" aria-hidden="true">{icon}</span>
+        <span><strong>{label}</strong><small>{hint}</small></span>
       </div>
-      <div className="counter-control" aria-label={`${label}: ${value}`}>
-        <button type="button" aria-label={`${label} хасах`} onClick={() => onChange(Math.max(0, value - 1))} disabled={value === 0}>
-          <Minus size={18} />
+      <div className="counter-control" role="group" aria-label={label}>
+        <button type="button" aria-label={`${label} хасах`} onClick={() => onChange(value - 1)} disabled={value === 0}>
+          <Minus size={17} aria-hidden="true" />
         </button>
-        <output>{value}</output>
-        <button type="button" aria-label={`${label} нэмэх`} onClick={() => onChange(Math.min(20, value + 1))}>
-          <Plus size={18} />
+        <output aria-label={label}>{value}</output>
+        <button type="button" aria-label={`${label} нэмэх`} onClick={() => onChange(value + 1)} disabled={value === 20}>
+          <Plus size={17} aria-hidden="true" />
         </button>
       </div>
     </div>
   );
 }
 
-function Confetti() {
-  return (
-    <div className="confetti" aria-hidden="true">
-      {Array.from({ length: 18 }).map((_, i) => (
-        <i key={i} style={{ "--i": i } as React.CSSProperties} />
-      ))}
-    </div>
-  );
-}
-
-function PartyConfetti({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={compact ? "party-confetti compact" : "party-confetti"} aria-hidden="true">
-      {Array.from({ length: 12 }).map((_, index) => <i key={index} />)}
-      {!compact && (
-        <>
-          <svg className="party-illustration gift" viewBox="0 0 90 82">
-            <path fill="#ffc864" d="M12 23h67v52H12z" />
-            <path fill="#2389ed" d="M38 23h14v52H38zM8 16h74v14H8z" />
-            <path d="M45 18C26-7 19 11 29 19m16-1C62-8 74 7 58 21" fill="none" stroke="#2389ed" strokeWidth="8" strokeLinecap="round" />
-          </svg>
-          <svg className="party-illustration horn" viewBox="0 0 78 88">
-            <path d="M14 69 61 20 71 78Z" fill="#ffd25f" />
-            <path d="m26 57 14-14 24 5 4 17Z" fill="#f35d9b" />
-            <path d="M13 69c-8 5-7 13 3 14m-2-14c-1-9-7-12-12-9" fill="none" stroke="#f35d9b" strokeWidth="3" strokeLinecap="round" />
-          </svg>
-          <svg className="party-illustration cupcake" viewBox="0 0 82 92">
-            <path d="M17 45h49l-7 39H24Z" fill="#fff2df" stroke="#eac9a5" strokeWidth="2" />
-            <path d="M27 47v34m12-34v36m12-36v34" stroke="#b47748" strokeWidth="4" />
-            <path d="M18 47c-3-14 8-17 14-15 0-10 17-14 23-3 12-1 17 8 11 18Z" fill="#f0f7ff" />
-            <path d="M43 31V13" stroke="#2389ed" strokeWidth="6" strokeLinecap="round" /><path d="m43 14 8-8" stroke="#ffc864" strokeWidth="6" strokeLinecap="round" />
-          </svg>
-          <svg className="party-illustration flower" viewBox="0 0 76 76">
-            <g fill="#df3d97" stroke="#f18ac2" strokeWidth="2">
-              <ellipse cx="38" cy="17" rx="11" ry="18" /><ellipse cx="38" cy="59" rx="11" ry="18" />
-              <ellipse cx="17" cy="38" rx="18" ry="11" /><ellipse cx="59" cy="38" rx="18" ry="11" />
-              <ellipse cx="23" cy="23" rx="11" ry="17" transform="rotate(-45 23 23)" /><ellipse cx="53" cy="53" rx="11" ry="17" transform="rotate(-45 53 53)" />
-              <ellipse cx="53" cy="23" rx="11" ry="17" transform="rotate(45 53 23)" /><ellipse cx="23" cy="53" rx="11" ry="17" transform="rotate(45 23 53)" />
-            </g>
-            <circle cx="38" cy="38" r="10" fill="#bc2780" />
-          </svg>
-          <svg className="party-illustration streamer" viewBox="0 0 90 150">
-            <path d="M13 7c69 18-18 44 44 66s-39 40 8 70" fill="none" stroke="#9b68ef" strokeWidth="7" strokeLinecap="round" />
-          </svg>
-        </>
-      )}
-    </div>
-  );
-}
-
-export default function Home() {
-  const [opened, setOpened] = useState(false);
-  const [isOpening, setIsOpening] = useState(false);
+function RsvpForm() {
   const [attendance, setAttendance] = useState<Attendance>("yes");
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
   const [infants, setInfants] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState<Countdown | null>(null);
-
-  useEffect(() => {
-    const initialUpdate = window.setTimeout(
-      () => setCountdown(getCountdown()),
-      0,
-    );
-    const timer = window.setInterval(() => setCountdown(getCountdown()), 1000);
-    return () => {
-      window.clearTimeout(initialUpdate);
-      window.clearInterval(timer);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 3200);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-
-  useEffect(() => {
-    if (!opened) return;
-    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-scroll-reveal]"));
-    if (!("IntersectionObserver" in window)) {
-      items.forEach((item) => item.classList.add("is-visible"));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
-    );
-
-    items.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, [opened, submitted]);
-
-  useEffect(() => {
-    if (!submitted) return;
-    const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSubmitted(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [submitted]);
-
-  function openInvitation() {
-    if (isOpening) return;
-    setIsOpening(true);
-    window.setTimeout(() => setOpened(true), 1400);
-  }
+  const [errorMessage, setErrorMessage] = useState("");
+  const confirmation = useRef<HTMLDialogElement>(null);
 
   async function submitRsvp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const guestName = String(form.get("guestName") || "").trim();
+    const guestName = String(form.get("guestName") ?? "").trim();
+    const attending = attendance === "yes";
+
     if (!guestName) {
-      setToast("Нэрээ оруулна уу.");
+      setErrorMessage("Нэрээ оруулна уу.");
       return;
     }
 
+    if (attending && adults + children + infants === 0) {
+      setErrorMessage("Ирэх хүний тоог оруулна уу.");
+      return;
+    }
+
+    setErrorMessage("");
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/rsvp", {
@@ -211,177 +121,219 @@ export default function Home() {
         body: JSON.stringify({
           guestName,
           attendance,
-          adults: attendance === "yes" ? adults : 0,
-          children: attendance === "yes" ? children : 0,
-          infants: attendance === "yes" ? infants : 0,
+          adults: attending ? adults : 0,
+          children: attending ? children : 0,
+          infants: attending ? infants : 0,
           note: "",
         }),
       });
-      if (!response.ok) throw new Error("submit failed");
-      setSubmitted(true);
+      if (!response.ok) throw new Error("RSVP submission failed");
+      confirmation.current?.showModal();
     } catch {
-      setToast("Хариуг хадгалж чадсангүй. Дахин оролдоно уу.");
+      setErrorMessage("Хариуг хадгалж чадсангүй. Дахин оролдоно уу.");
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <main className={opened ? "site invitation-open" : isOpening ? "site invitation-opening" : "site"}>
-      <div className="paper-noise" aria-hidden="true" />
+    <>
+      <form className="rsvp-form" onSubmit={submitRsvp}>
+        <fieldset className="rsvp-fields" disabled={isSubmitting}>
+          <label className="field-label" htmlFor="guestName">Таны нэр</label>
+          <input id="guestName" name="guestName" type="text" autoComplete="name" placeholder="Жишээ нь Бат болон гэр бүл" maxLength={80} required />
 
-      {!opened && (
-        <section className="opening-screen" aria-label="Урилгаа нээх">
-          <PartyConfetti />
-          <div className="opening-orbit orbit-one" />
-          <div className="opening-orbit orbit-two" />
-          <div className="envelope-wrap">
-            <div className="tiny-stars" aria-hidden="true">✦ · ✧ · ✦</div>
-            <div className="envelope">
-              <div className="envelope-back" />
-              <div className="envelope-flap" aria-hidden="true" />
-              <div className="letter-preview">
-                <Baby size={24} />
-                <strong>Тогтуун</strong>
-                <span>нэг нас</span>
-              </div>
-              <div className="envelope-front" />
-              <button
-                type="button"
-                className="wax-seal"
-                onClick={openInvitation}
-                disabled={isOpening}
-                aria-label="Урилгаа нээж цааш шилжих"
-              >
-                <span>1</span>
-              </button>
+          <fieldset className="attendance-field">
+            <legend>Та хүрэлцэн ирэх үү?</legend>
+            <div className="attendance-options">
+              <label>
+                <input type="radio" name="attendance" value="yes" checked={attendance === "yes"} onChange={() => setAttendance("yes")} />
+                Тийм, очно
+              </label>
+              <label>
+                <input type="radio" name="attendance" value="no" checked={attendance === "no"} onChange={() => setAttendance("no")} />
+                Уучлаарай, очихгүй
+              </label>
             </div>
-            <p className="opening-date">2026 · 11 · 06</p>
-          </div>
-        </section>
-      )}
+          </fieldset>
 
-      <div className="invitation-content">
-        <section className="hero" id="top">
-          <PartyConfetti />
-          <div className="balloon balloon-peach" aria-hidden="true"><span /></div>
-          <div className="balloon balloon-blue" aria-hidden="true"><span /></div>
-          <div className="hero-copy reveal reveal-1">
-            <h1>
-              <em>Тогтуун</em>
-              <span className="birthday-age">1</span>
-              <span className="birthday-script">нас хvрлээ!</span>
-            </h1>
-            <p className="intro">Бидний аз жаргал, бяцхан Тогтууны<br className="desktop-break" /> анхны төрсөн өдрийг хамтдаа тэмдэглэцгээе.</p>
-          </div>
-
-          <div className="photo-stage reveal reveal-2">
-            <div className="spark spark-a">✦</div>
-            <div className="spark spark-b">✧</div>
-            <div className="photo-frame">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/togtuun-first-birthday.png" alt="Т.Тогтуун хүүхдийн нэг насны зураг" />
+          {attendance === "yes" && (
+            <div className="guest-counts">
+              <Counter label="Нярай" hint="0–2 нас" value={infants} onChange={setInfants} icon={<Baby size={20} />} />
+              <Counter label="Хүүхэд" hint="2–9 нас" value={children} onChange={setChildren} icon={<Baby size={20} />} />
+              <Counter label="Том хүн" hint="10+ нас" value={adults} onChange={setAdults} icon={<Users size={20} />} />
             </div>
-            <div className="mini-cake" aria-hidden="true"><i /><b>1</b><span /></div>
-          </div>
+          )}
 
-          <a className="scroll-cue" href="#details">Доош үзэх <ArrowDown size={16} /></a>
-        </section>
+          {errorMessage && <p className="form-error" role="alert">{errorMessage}</p>}
+          <button className="action-button submit-button" type="submit">
+            {isSubmitting ? <LoaderCircle className="spin" size={18} aria-hidden="true" /> : <Heart size={18} aria-hidden="true" />}
+            {isSubmitting ? "Хадгалж байна…" : "Хариугаа илгээх"}
+          </button>
+        </fieldset>
+      </form>
 
-        <section className="details-section" id="details">
-          <PartyConfetti compact />
-          <div className="ornament-divider scroll-reveal" data-scroll-reveal><span>◆</span></div>
-          <h2 className="scroll-reveal" data-scroll-reveal>Тогтууны анхны<br /><em>төрсөн өдөр</em></h2>
+      <dialog ref={confirmation} className="thank-dialog" aria-labelledby="thank-title" aria-describedby="thank-message">
+        <div className="confirmation-icon"><Check size={28} aria-hidden="true" /></div>
+        <h3 id="thank-title">Хариу өгсөнд баярлалаа!</h3>
+        <p id="thank-message">
+          {attendance === "yes"
+            ? `${adults + children + infants} зочин ирэхээр бүртгэгдлээ. Баяраар уулзацгаая!`
+            : "Таны хариуг хүлээн авлаа."}
+        </p>
+        <form method="dialog"><button type="submit" className="action-button">Хаах</button></form>
+      </dialog>
+    </>
+  );
+}
 
-          <div className="calendar-card scroll-reveal" data-scroll-reveal aria-label="2026 оны 11 дүгээр сарын календарь">
-            <div className="calendar-top"><span>11 САР</span><strong>2026</strong></div>
-            <div className="calendar-weekdays">
-              {['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'].map((day) => <span key={day}>{day}</span>)}
-            </div>
-            <div className="calendar-days">
-              {Array.from({ length: 30 }, (_, index) => index + 1).map((day) => (
-                <span key={day} className={day === 6 ? "selected-day" : ""}>{day}</span>
-              ))}
-            </div>
-            <div className="calendar-caption"><CalendarDays size={18} /> Баасан гараг · <strong className="event-time">17:00</strong> цаг</div>
-            <p className="arrival-note"><strong>Жич:</strong> Зочдыг 16:50 цагаас оруулж эхэлнэ.</p>
-          </div>
+export default function Home() {
+  const [stage, setStage] = useState<InvitationStage>("sealed");
+  const invitationTitle = useRef<HTMLHeadingElement>(null);
 
-          <div className="countdown-wrap scroll-reveal" data-scroll-reveal>
-            <p>БОЛОХ ХҮРТЭЛ</p>
-            <div className="countdown-grid" aria-label="Төрсөн өдөр хүртэлх хугацаа">
-              <div><strong>{countdown?.days ?? "—"}</strong><span>ӨДӨР</span></div>
-              <div><strong>{countdown ? String(countdown.hours).padStart(2, "0") : "—"}</strong><span>ЦАГ</span></div>
-              <div><strong>{countdown ? String(countdown.minutes).padStart(2, "0") : "—"}</strong><span>МИНУТ</span></div>
-              <div><strong>{countdown ? String(countdown.seconds).padStart(2, "0") : "—"}</strong><span>СЕКУНД</span></div>
-            </div>
-          </div>
+  useEffect(() => {
+    if (stage === "open") {
+      invitationTitle.current?.focus({ preventScroll: true });
+      return;
+    }
 
-          <div className="location-card scroll-reveal" data-scroll-reveal>
-            <span className="info-icon"><MapPin size={22} /></span>
-            <p>ХААНА</p>
-            <h3>Koko Kids House</h3>
-            <address>Зайсан, Богд уулын энгэрт<br />Хан Голомт Резиденс<br />Club House-н 1 давхар</address>
-            <a href="https://www.google.com/maps/search/?api=1&query=Koko+Kids+House+Zaisan+Khan+Golomt+Residence+Ulaanbaatar" target="_blank" rel="noreferrer">
-              <MapPin size={17} /> Зам заалгах
-            </a>
-          </div>
-          <div className="ornament-divider bottom scroll-reveal" data-scroll-reveal><span>◆</span></div>
-        </section>
+    if (stage === "opening") {
+      // Finish the transition even if the browser skips the animation event.
+      const fallback = window.setTimeout(() => setStage("open"), 1200);
+      return () => window.clearTimeout(fallback);
+    }
+  }, [stage]);
 
-        <section className="memory-section">
-          <PartyConfetti compact />
-          <div className="memory-copy scroll-reveal" data-scroll-reveal>
-            <h2>Инээд, хайр,<br /><em>бяцхан гайхамшиг</em></h2>
-            <p>Тогтууны анхны төрсөн өдрийн дурсамжид таны инээмсэглэл хамгийн нандин бэлэг байх болно.</p>
-          </div>
-          <div className="doodle-line scroll-reveal" data-scroll-reveal aria-hidden="true" />
-        </section>
+  function openInvitation() {
+    if (stage !== "sealed") return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setStage(reducedMotion ? "open" : "opening");
+  }
 
-        <section className="rsvp-section" id="rsvp">
-          <PartyConfetti compact />
-          <div className="rsvp-heading scroll-reveal" data-scroll-reveal>
-            <h2>Ирэх эсэхээ доорх хэсгээр мэдэгдээрэй.</h2>
-          </div>
+  return (
+    <>
+      {stage !== "open" && (
+        <section
+          className="invitation invitation-cover"
+          aria-labelledby="cover-title"
+          data-opening={stage === "opening" ? "true" : undefined}
+          onAnimationEnd={(event) => {
+            if (stage === "opening" && event.target === event.currentTarget) setStage("open");
+          }}
+        >
+          <div className="cover-inner">
+            <p className="cover-eyebrow">Төрсөн өдрийн урилга</p>
+            <h1 id="cover-title">{INVITATION.name}</h1>
+            <time className="cover-date" dateTime={EVENT_START}>{INVITATION_DATE} · {time}</time>
 
-          <form className="rsvp-card scroll-reveal" data-scroll-reveal onSubmit={submitRsvp}>
-            <label className="field-label" htmlFor="guestName">Таны нэр</label>
-            <input id="guestName" name="guestName" type="text" placeholder="Жишээ: Бат болон гэр бүл" maxLength={80} required />
-            <fieldset>
-              <legend>Та хүрэлцэн ирэх үү?</legend>
-              <div className="attendance-options">
-                <button type="button" className={attendance === "yes" ? "selected" : ""} onClick={() => setAttendance("yes")}><span className="choice-dot"><Check size={14} /></span>Тийм, очно</button>
-                <button type="button" className={attendance === "no" ? "selected no" : ""} onClick={() => setAttendance("no")}><span className="choice-dot"><X size={14} /></span>Уучлаарай, очихгүй</button>
-              </div>
-            </fieldset>
-            <div className={attendance === "yes" ? "guest-counts" : "guest-counts disabled-counts"}>
-                <Counter label="Нярай" hint="0–2 нас" value={infants} onChange={setInfants} icon={<Baby size={20} />} />
-                <Counter label="Хүүхэд" hint="2–9 нас" value={children} onChange={setChildren} icon={<Baby size={20} />} />
-                <Counter label="Том хүн" hint="10+ нас" value={adults} onChange={setAdults} icon={<Users size={20} />} />
-            </div>
-            <button className="submit-button" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? <LoaderCircle className="spin" size={19} /> : <Heart size={18} />}
-              {isSubmitting ? "Хадгалж байна…" : "Хариугаа илгээх"}
+            <button type="button" className="envelope-button" onClick={openInvitation} disabled={stage === "opening"}>
+              <span className="envelope-stage" aria-hidden="true">
+                <Sparkles className="cover-sparkle cover-sparkle-left" size={27} strokeWidth={1.3} />
+                <Sparkles className="cover-sparkle cover-sparkle-right" size={35} strokeWidth={1.3} />
+                <span className="envelope-back" />
+                <span className="envelope-letter"><Heart size={19} /> <strong>{INVITATION.name}</strong></span>
+                <span className="envelope-front" />
+                <span className="envelope-flap" />
+                <span className="envelope-seal"><Heart size={24} fill="currentColor" strokeWidth={1.5} /></span>
+              </span>
+              <span className="envelope-action">Урилгаа нээх</span>
             </button>
-          </form>
-        </section>
-
-      </div>
-
-      {submitted && (
-        <div className="dialog-backdrop" onMouseDown={() => setSubmitted(false)}>
-          <div className="success-card thank-dialog" role="dialog" aria-modal="true" aria-labelledby="thank-title" aria-describedby="thank-message" onMouseDown={(event) => event.stopPropagation()}>
-            <Confetti />
-            <div className="success-check"><Check size={34} strokeWidth={2.2} /></div>
-            <p className="dialog-kicker">ХАРИУ АМЖИЛТТАЙ ИРЛЭЭ</p>
-            <h3 id="thank-title">{attendance === "yes" ? "Баярлалаа! Тантай уулзахыг тэсэн ядан хүлээж байна." : "Хариу өгсөнд баярлалаа!"}</h3>
-            <p id="thank-message">{attendance === "yes" ? `${adults} том хүн${children ? `, ${children} хүүхэд` : ""}${infants ? `, ${infants} нярай` : ""} ирэхээр бүртгэгдлээ.` : "Энэ удаа хамт байж чадахгүй ч таны сайхан ерөөл бидэнтэй хамт байна."}</p>
-            <button className="dialog-button" type="button" onClick={() => setSubmitted(false)} autoFocus>Хаах</button>
           </div>
-        </div>
+        </section>
       )}
 
-      {toast && <div className="toast" role="status">{toast}</div>}
-    </main>
+      <div className="invitation" hidden={stage !== "open"}>
+        <header className="invitation-header">
+          <div className="invitation-width header-inner">
+            <a className="wordmark" href="#top" aria-label={`${INVITATION.name} · Нүүр`}>
+              <Heart size={19} fill="currentColor" aria-hidden="true" />{INVITATION.name}
+            </a>
+            <nav aria-label="Урилгын цэс">
+              <a className="details-link" href="#details">Хэзээ, хаана</a>
+              <a className="header-rsvp" href="#rsvp">Ирц мэдэгдэх</a>
+            </nav>
+          </div>
+        </header>
+
+        <main id="top">
+          <section className="invitation-width hero" aria-labelledby="invitation-title">
+            <div className="hero-copy">
+              <p className="eyebrow">Төрсөн өдрийн урилга</p>
+              <h1 id="invitation-title" ref={invitationTitle} tabIndex={-1}>{INVITATION.possessiveName}<em>төрсөн өдөр</em></h1>
+              <p className="hero-intro">Бяцхан охин {INVITATION.possessiveName} төрсөн өдрийн баярт таныг гэр бүлээрээ хүрэлцэн ирэхийг урьж байна.</p>
+
+              <div className="hero-facts">
+                <div>
+                  <CalendarDays size={20} aria-hidden="true" />
+                  <time dateTime={EVENT_START}>{INVITATION_DATE}<small>{time} цагт</small></time>
+                </div>
+                <div>
+                  <MapPin size={20} aria-hidden="true" />
+                  <p>{venue}<small>Хан Голомт Резиденс</small></p>
+                </div>
+              </div>
+
+              <a className="action-button" href="#rsvp"><Heart size={18} aria-hidden="true" /> Ирцээ мэдэгдэх</a>
+            </div>
+
+            <div className="hero-art">
+              <Sparkles className="sparkle sparkle-top" size={40} strokeWidth={1.25} aria-hidden="true" />
+              <Sparkles className="sparkle sparkle-bottom" size={30} strokeWidth={1.25} aria-hidden="true" />
+              <div className="art-frame">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={INVITATION.artwork} alt="Ягаан туузаар чимсэн төрсөн өдрийн бялуу" width={900} height={1350} fetchPriority="high" />
+              </div>
+            </div>
+          </section>
+
+          <section className="details-section" id="details" aria-labelledby="details-title">
+            <div className="invitation-width">
+              <h2 id="details-title">Хэзээ, хаана</h2>
+              <div className="details-grid">
+                <div className="detail-card date-card">
+                  <div className="detail-card-title">
+                    <span className="detail-icon"><CalendarDays size={23} aria-hidden="true" /></span>
+                    <div>
+                      <h3>{INVITATION_DATE}</h3>
+                      <p>{weekday} гараг · {time} цагт</p>
+                    </div>
+                  </div>
+                  <div className="calendar" aria-hidden="true">
+                    {weekdays.map((label) => <span key={label} className="calendar-weekday">{label}</span>)}
+                    {Array.from({ length: firstDay }, (_, index) => <span key={`blank-${index}`} />)}
+                    {Array.from({ length: daysInMonth }, (_, index) => (
+                      <span key={index} className={index + 1 === day ? "calendar-selected" : undefined}>{index + 1}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="detail-card location-card">
+                  <div className="detail-card-title">
+                    <span className="detail-icon"><MapPin size={23} aria-hidden="true" /></span>
+                    <div>
+                      <h3>{venue}</h3>
+                      <address>{address.map((line) => <span key={line}>{line}</span>)}</address>
+                    </div>
+                  </div>
+                  <a className="action-button outline-button" href={mapUrl} target="_blank" rel="noreferrer">Газрын зураг харах</a>
+                  <Countdown />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="rsvp-section invitation-width" id="rsvp" aria-labelledby="rsvp-title">
+            <div className="rsvp-copy">
+              <Heart size={28} strokeWidth={1.4} aria-hidden="true" />
+              <h2 id="rsvp-title">Ирцээ мэдэгдээрэй</h2>
+              <p>Ирэх эсэх болон хамт ирэх хүний тоогоо мэдэгдээрэй.</p>
+            </div>
+            <RsvpForm />
+          </section>
+        </main>
+
+        <footer className="invitation-footer"><Heart size={16} fill="currentColor" aria-hidden="true" />{INVITATION.possessiveName} төрсөн өдөр</footer>
+      </div>
+    </>
   );
 }

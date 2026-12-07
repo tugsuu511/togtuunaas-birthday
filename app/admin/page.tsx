@@ -4,7 +4,7 @@ import AdminDashboard from "./AdminDashboard";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Ирцийн хариу · Тогтууны төрсөн өдөр",
+  title: "Ирцийн хариу · Г.Уяралын төрсөн өдөр",
   robots: { index: false, follow: false },
 };
 
