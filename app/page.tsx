@@ -332,7 +332,7 @@ export default function Home() {
           </section>
         </main>
 
-        <footer className="invitation-footer"><Heart size={16} fill="currentColor" aria-hidden="true" />{INVITATION.name}</footer>
+        <footer className="invitation-footer"><Heart size={16} fill="currentColor" aria-hidden="true" />Баярлалаа</footer>
       </div>
     </>
   );
