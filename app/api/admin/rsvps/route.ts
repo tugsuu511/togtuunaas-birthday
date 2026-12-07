@@ -1,15 +1,10 @@
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { rsvps } from "@/db/schema";
-import { isRsvpAdminHost } from "@/lib/rsvp-admin";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
-  if (!isRsvpAdminHost(request.headers.get("host"))) {
-    return Response.json({ error: "forbidden" }, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-
+export async function GET() {
   try {
     const db = await getDb();
     const responses = await db.select().from(rsvps).orderBy(desc(rsvps.createdAt));
