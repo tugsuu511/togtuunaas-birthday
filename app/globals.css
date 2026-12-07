@@ -271,15 +271,15 @@ body {
 .invitation h1, .invitation h2, .invitation h3 { font-family: var(--display); }
 
 .first-birthday {
-  display: flex;
-  align-items: center;
-  gap: .21em;
   margin: 0;
   color: var(--rose-dark);
-  font: 600 clamp(2rem, 4.5vw, 3.65rem)/1.13 Caveat, cursive;
+  font: 600 clamp(1.4rem, 10cqi, 3.65rem)/1.13 Caveat, cursive;
+  text-align: center;
+  white-space: nowrap;
 }
 
-.first-birthday span { color: var(--rose); font-size: 1.7em; line-height: .98; }
+.birthday-name { font-size: .875em; }
+.birthday-age { color: var(--rose); font-size: 1.7em; line-height: .98; }
 
 .hero-intro {
   max-width: 400px;
@@ -326,6 +326,7 @@ body {
 .action-button:hover { background: var(--rose-dark); }
 
 .hero-media {
+  container-type: inline-size;
   display: grid;
   justify-items: center;
   gap: clamp(22px, 3vw, 34px);

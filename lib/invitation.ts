@@ -1,5 +1,5 @@
 export const INVITATION = {
-  name: "Г.Уярал",
+  name: "Г. Уярал",
   possessiveName: "Г.Уяралын",
   age: 1,
   year: 2026,

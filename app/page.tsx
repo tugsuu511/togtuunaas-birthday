@@ -283,7 +283,10 @@ export default function Home() {
                   <img src={INVITATION.portrait} alt="Г.Уярал төрсөн өдрийн бялууныхаа дэргэд" width={1200} height={1200} fetchPriority="high" />
                 </div>
               </div>
-              <p className="first-birthday"><span>{INVITATION.age}</span> нас хүрлээ!</p>
+              <p className="first-birthday">
+                <span className="birthday-name">{INVITATION.name}</span>{" "}
+                <span className="birthday-age">{INVITATION.age}</span> нас хүрлээ!
+              </p>
             </div>
           </section>
 
