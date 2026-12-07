@@ -222,7 +222,7 @@ export default function Home() {
           }}
         >
           <div className="cover-inner">
-            <p className="cover-eyebrow">Төрсөн өдрийн урилга</p>
+            <p className="cover-eyebrow">{INVITATION.age} насны төрсөн өдрийн урилга</p>
             <h1 id="cover-title">{INVITATION.name}</h1>
             <time className="cover-date" dateTime={EVENT_START}>{INVITATION_DATE} · {time}</time>
 
@@ -260,7 +260,7 @@ export default function Home() {
             <div className="hero-copy">
               <p className="eyebrow">Төрсөн өдрийн урилга</p>
               <h1 id="invitation-title" ref={invitationTitle} tabIndex={-1}>{INVITATION.possessiveName}<em>төрсөн өдөр</em></h1>
-              <p className="hero-intro">Бяцхан охин {INVITATION.possessiveName} төрсөн өдрийн баярт таныг гэр бүлээрээ хүрэлцэн ирэхийг урьж байна.</p>
+              <p className="hero-intro">Бяцхан охин {INVITATION.possessiveName} анхны төрсөн өдрийн баярт таныг гэр бүлээрээ хүрэлцэн ирэхийг урьж байна.</p>
 
               <div className="hero-facts">
                 <div>
@@ -284,6 +284,12 @@ export default function Home() {
                 <img src={INVITATION.portrait} alt="Г.Уярал төрсөн өдрийн бялууныхаа дэргэд" width={1200} height={1200} fetchPriority="high" />
               </div>
             </div>
+          </section>
+
+          <section className="first-birthday invitation-width" aria-labelledby="first-birthday-title">
+            <Sparkles className="birthday-sparkle birthday-sparkle-left" size={30} strokeWidth={1.2} aria-hidden="true" />
+            <h2 id="first-birthday-title"><span>{INVITATION.age}</span> нас хүрлээ!</h2>
+            <Sparkles className="birthday-sparkle birthday-sparkle-right" size={33} strokeWidth={1.2} aria-hidden="true" />
           </section>
 
           <section className="details-section" id="details" aria-labelledby="details-title">

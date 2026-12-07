@@ -1,19 +1,13 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { rsvps } from "@/db/schema";
+import { isRsvpAdminHost } from "@/lib/rsvp-admin";
 
 export const dynamic = "force-dynamic";
 
-function hash(value: string) {
-  return createHash("sha256").update(value).digest();
-}
-
 export async function GET(request: Request) {
-  const adminKey = process.env.RSVP_ADMIN_KEY;
-  const authorization = request.headers.get("authorization");
-  if (!adminKey || !authorization || !timingSafeEqual(hash(authorization), hash(`Bearer ${adminKey}`))) {
-    return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  if (!isRsvpAdminHost(request.headers.get("host"))) {
+    return Response.json({ error: "forbidden" }, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
 
   try {
