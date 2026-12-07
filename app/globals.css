@@ -333,7 +333,7 @@ body {
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
-  object-position: center 40%;
+  object-position: 68% center;
 }
 
 .sparkle { position: absolute; z-index: 1; color: var(--rose); }

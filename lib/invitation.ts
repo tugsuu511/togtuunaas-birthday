@@ -8,7 +8,7 @@ export const INVITATION = {
   venue: "Koko Kids House",
   address: ["Зайсан, Богд уулын энгэрт", "Хан Голомт Резиденс", "Club House-н 1 давхар"],
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Koko+Kids+House+Zaisan+Khan+Golomt+Residence+Ulaanbaatar",
-  artwork: "/uyaral-birthday.webp",
+  portrait: "/uyaral-portrait.webp",
 };
 
 const { year, month, day, time, possessiveName } = INVITATION;

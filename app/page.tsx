@@ -281,7 +281,7 @@ export default function Home() {
               <Sparkles className="sparkle sparkle-bottom" size={30} strokeWidth={1.25} aria-hidden="true" />
               <div className="art-frame">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={INVITATION.artwork} alt="Ягаан туузаар чимсэн төрсөн өдрийн бялуу" width={900} height={1350} fetchPriority="high" />
+                <img src={INVITATION.portrait} alt="Г.Уярал төрсөн өдрийн бялууныхаа дэргэд" width={1200} height={1200} fetchPriority="high" />
               </div>
             </div>
           </section>
