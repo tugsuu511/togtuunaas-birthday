@@ -185,17 +185,16 @@ body {
   background: var(--paper);
 }
 
-.header-inner, .invitation-header nav {
-  display: flex;
+.header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  min-height: 73px;
 }
-
-.header-inner { min-height: 73px; }
 
 .wordmark {
   display: inline-flex;
+  grid-column: 2;
   align-items: center;
   gap: 10px;
   font: bold 1.35rem/1 var(--display);
@@ -205,6 +204,8 @@ body {
 
 .wordmark svg { color: var(--rose); }
 
+.invitation-header nav { grid-column: 3; justify-self: end; }
+
 .invitation-header nav a {
   color: var(--rose-dark);
   font-size: .94rem;
@@ -213,7 +214,6 @@ body {
 }
 
 .invitation-header nav a:hover { text-decoration: underline; }
-.invitation-header .header-rsvp { border: 1px solid var(--line); padding: 8px 15px; border-radius: 999px; }
 
 .hero {
   display: grid;
@@ -221,6 +221,11 @@ body {
   align-items: center;
   gap: clamp(38px, 7vw, 100px);
   padding-block: 65px 73px;
+}
+
+.hero-content {
+  display: grid;
+  gap: 16px;
 }
 
 .hero-copy {
@@ -244,6 +249,7 @@ body {
   font-size: .88rem;
   font-weight: 700;
   letter-spacing: .11em;
+  text-align: center;
   text-transform: uppercase;
 }
 
@@ -260,7 +266,7 @@ body {
   display: flex;
   align-items: center;
   gap: .21em;
-  margin: 14px 0 0;
+  margin: 0;
   color: var(--rose-dark);
   font: italic 400 clamp(2rem, 4.5vw, 3.65rem)/1.13 var(--display);
   letter-spacing: -.055em;
@@ -270,7 +276,7 @@ body {
 
 .hero-intro {
   max-width: 400px;
-  margin: 18px 0 23px;
+  margin: 0 0 23px;
   color: var(--muted);
   font-size: 1.08rem;
   line-height: 1.65;
@@ -284,7 +290,6 @@ body {
   gap: 15px 28px;
   padding-block: 17px;
   border-block: 1px solid var(--line);
-  margin-bottom: 24px;
   text-align: left;
 }
 
@@ -312,6 +317,12 @@ body {
 }
 
 .action-button:hover { background: var(--rose-dark); }
+
+.hero-media {
+  display: grid;
+  justify-items: center;
+  gap: clamp(22px, 3vw, 34px);
+}
 
 .hero-art {
   position: relative;
@@ -366,6 +377,7 @@ body {
 }
 
 .details-section h2 { margin-bottom: 30px; }
+.details-heart { display: block; margin-bottom: 14px; color: var(--rose); }
 .details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 
 .detail-card, .rsvp-form {
@@ -561,12 +573,11 @@ body {
 @media (max-width: 650px) {
   .invitation-width { width: calc(100% - 36px); }
   .header-inner { min-height: 62px; }
-  .invitation-header nav .details-link { display: none; }
-  .invitation-header .header-rsvp { padding-inline: 10px; }
+  .invitation-header nav { display: none; }
   .hero, .details-grid, .rsvp-section { grid-template-columns: 1fr; }
   .hero { gap: 33px; padding-block: 36px 55px; }
-  .hero-intro { margin: 14px 0 18px; font-size: 1rem; }
-  .hero-facts { gap: 11px 17px; padding-block: 12px; margin-bottom: 17px; }
+  .hero-intro { margin-bottom: 18px; font-size: 1rem; }
+  .hero-facts { gap: 11px 17px; padding-block: 12px; }
   .hero-facts div { gap: 6px; }
   .hero-facts svg { width: 17px; height: 17px; }
   .hero-facts time, .hero-facts p { font-size: .875rem; }
