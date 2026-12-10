@@ -1,7 +1,15 @@
 "use client";
 
-import { ArrowLeft, Baby, Check, Download, LoaderCircle, RefreshCw, Search, Users, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Baby, Check, Download, LoaderCircle, RefreshCw, Search, Trash2, Users, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { INVITATION_ORIGIN } from "@/lib/invitation";
 import styles from "./admin.module.css";
 
@@ -40,6 +48,11 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [deleteTarget, setDeleteTarget] = useState<Rsvp | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const deleteTrigger = useRef<HTMLButtonElement>(null);
+  const refreshButton = useRef<HTMLButtonElement>(null);
 
   const loadResponses = useCallback(async () => {
     setLoading(true);
@@ -86,6 +99,26 @@ export default function AdminDashboard() {
     });
   }, [filter, query, responses]);
 
+  async function deleteResponse() {
+    if (!deleteTarget || deleting) return;
+
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const response = await fetch(`/api/admin/rsvps?${new URLSearchParams({ id: deleteTarget.id })}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("request_failed");
+
+      setResponses((current) => current.filter((item) => item.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch {
+      setDeleteError("Хариуг устгаж чадсангүй. Дахин оролдоно уу.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   function downloadCsv() {
     const rows = [
       ["Зочны нэр", "Хариу", "Том хүн", "Хүүхэд", "Нярай", "Нийт хүн", "Илгээсэн огноо"],
@@ -121,7 +154,7 @@ export default function AdminDashboard() {
             <p className={styles.welcome}>Хамгийн сүүлийн хариуг харахын тулд жагсаалтыг шинэчилнэ үү.</p>
           </div>
           <div className={styles.headerActions}>
-            <button onClick={() => void loadResponses()} disabled={loading} className={styles.secondaryButton}>
+            <button ref={refreshButton} onClick={() => void loadResponses()} disabled={loading} className={styles.secondaryButton}>
               <RefreshCw size={17} className={loading ? styles.spin : ""} /> Шинэчлэх
             </button>
             <button onClick={downloadCsv} disabled={!responses.length} className={styles.primaryButton}>
@@ -158,7 +191,7 @@ export default function AdminDashboard() {
           ) : (
             <div className={styles.tableWrap}>
               <table>
-                <thead><tr><th>Зочны нэр</th><th>Хариу</th><th>Том хүн</th><th>Хүүхэд</th><th>Нярай</th><th>Нийт</th><th>Илгээсэн</th></tr></thead>
+                <thead><tr><th>Зочны нэр</th><th>Хариу</th><th>Том хүн</th><th>Хүүхэд</th><th>Нярай</th><th>Нийт</th><th>Илгээсэн</th><th>Үйлдэл</th></tr></thead>
                 <tbody>
                   {visibleResponses.map((item) => (
                     <tr key={item.id}>
@@ -169,6 +202,20 @@ export default function AdminDashboard() {
                       <td data-label="Нярай">{item.infantCount}</td>
                       <td data-label="Нийт">{item.adultCount + item.childCount + item.infantCount}</td>
                       <td data-label="Илгээсэн"><time dateTime={new Date(item.createdAt).toISOString()}>{dateFormatter.format(new Date(item.createdAt))}</time></td>
+                      <td data-label="Үйлдэл">
+                        <button
+                          type="button"
+                          className={styles.deleteButton}
+                          aria-label={`“${item.guestName}” нэрээр ирүүлсэн хариуг устгах`}
+                          onClick={(event) => {
+                            deleteTrigger.current = event.currentTarget;
+                            setDeleteError(null);
+                            setDeleteTarget(item);
+                          }}
+                        >
+                          <Trash2 size={15} aria-hidden="true" /> Устгах
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -176,6 +223,25 @@ export default function AdminDashboard() {
             </div>
           )}
         </section>
+        <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => {
+          if (!open && !deleting) setDeleteTarget(null);
+        }}>
+          <AlertDialogContent onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const trigger = deleteTrigger.current;
+            (trigger?.isConnected ? trigger : refreshButton.current)?.focus();
+          }}>
+            <AlertDialogTitle>Ирцийн хариуг устгах уу?</AlertDialogTitle>
+            <AlertDialogDescription>“{deleteTarget?.guestName}” нэрээр ирүүлсэн хариу бүрмөсөн устах болно.</AlertDialogDescription>
+            {deleteError && <p className={styles.deleteError} role="alert">{deleteError}</p>}
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting}>Болих</AlertDialogCancel>
+              <button type="button" className={styles.confirmDelete} disabled={deleting} onClick={() => void deleteResponse()}>
+                {deleting ? "Устгаж байна…" : "Устгах"}
+              </button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </main>
   );

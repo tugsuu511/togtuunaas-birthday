@@ -330,6 +330,48 @@
   background: #fae9e7;
 }
 
+.deleteButton,
+.confirmDelete {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e8c4c1;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: white;
+  color: #9c312d;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.deleteButton:hover {
+  background: #fae9e7;
+}
+
+.deleteError {
+  color: #9c312d;
+  font-size: 14px;
+}
+
+.confirmDelete {
+  border-color: #a12825;
+  background: #a12825;
+  color: white;
+}
+
+.confirmDelete:hover:not(:disabled) {
+  background: #861c19;
+}
+
+.confirmDelete:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
 .spin {
   animation: spin 1s linear infinite;
 }
